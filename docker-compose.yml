@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  influxdb:
+    image: influxdb:2.0
+    container_name: scada_historian
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=adminpassword
+      - DOCKER_INFLUXDB_INIT_ORG=scada_org
+      - DOCKER_INFLUXDB_INIT_BUCKET=scada_bucket
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=scada-token-2026
+    volumes:
+      - influxdb2-data:/var/lib/influxdb2
+      - influxdb2-config:/etc/influxdb2
+
+  redis:
+    image: redis:7-alpine
+    container_name: scada_stream_bus
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+volumes:
+  influxdb2-data:
+  influxdb2-config:
